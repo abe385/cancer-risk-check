@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>がんリスク簡易セルフチェック | まも～る</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F1F5F3;
+    --surface: #FFFFFF;
+    --ink: #16302C;
+    --ink-soft: #4A6360;
+    --teal: #0F5C56;
+    --teal-deep: #0A3E3A;
+    --teal-light: #BFE3DA;
+    --teal-mist: #E3EFEC;
+    --coral: #E1662F;
+    --coral-soft: #F6D8C8;
+    --line: #D6E1DD;
+    --amber: #C98A2E;
+    --radius-lg: 28px;
+    --radius-md: 16px;
+    --shadow: 0 20px 60px -25px rgba(15, 40, 36, 0.35);
+  }
+
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  .font-display{ font-family: 'Shippori Mincho', serif; }
+  .font-mono{ font-family: 'JetBrains Mono', monospace; }
+
+  a{ color: inherit; }
+
+  :focus-visible{
+    outline: 3px solid var(--coral);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  /* background ripple texture */
+  .ripple-field{
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .ripple-field svg{ position:absolute; opacity: 0.5; }
+  .ripple-field .r1{ top: -180px; right: -220px; width: 640px; }
+  .ripple-field .r2{ bottom: -260px; left: -200px; width: 720px; opacity: 0.35; }
+
+  .wrap{
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  /* header */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 28px 0 8px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    font-family:'Shippori Mincho', serif;
+    font-weight:800;
+    font-size: 20px;
+    color: var(--teal-deep);
+    letter-spacing: 0.02em;
+  }
+  .brand-mark{
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, var(--teal-light), var(--teal) 70%);
+    box-shadow: 0 0 0 5px var(--teal-mist);
+    flex-shrink: 0;
+  }
+  header .doc-link{
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--teal-deep);
+    text-decoration: none;
+    border-bottom: 1px solid var(--teal-deep);
+    padding-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  /* hero */
+  .hero{
+    padding: 36px 0 8px;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--teal);
+    background: var(--teal-mist);
+    border: 1px solid var(--teal-light);
+    padding: 7px 14px 7px 12px;
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background: var(--coral); }
+
+  h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight: 800;
+    font-size: clamp(28px, 5.4vw, 42px);
+    line-height: 1.45;
+    margin: 0 0 14px;
+    color: var(--teal-deep);
+  }
+  h1 .under{
+    background: linear-gradient(to top, var(--coral-soft) 42%, transparent 42%);
+  }
+
+  .lede{
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    max-width: 52ch;
+    margin: 0 0 34px;
+  }
+
+  /* quiz card */
+  .card{
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(15,92,86,0.06);
+    overflow: hidden;
+  }
+
+  .card-top{
+    display:flex;
+    align-items:center;
+    gap: 20px;
+    padding: 26px 30px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 100% -20%, var(--teal-mist), transparent 55%);
+  }
+
+  .gauge{ flex-shrink:0; width: 64px; height: 64px; position: relative; }
+  .gauge svg{ width:100%; height:100%; transform: rotate(-90deg); }
+  .gauge circle{ fill:none; stroke-width: 6; }
+  .gauge .track{ stroke: var(--teal-mist); }
+  .gauge .fill{
+    stroke: var(--coral);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .gauge-label{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 13px;
+    color: var(--teal-deep);
+  }
+
+  .progress-text{
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+  .progress-text b{
+    display:block;
+    font-family:'Shippori Mincho', serif;
+    font-size: 17px;
+    color: var(--teal-deep);
+    margin-top: 2px;
+  }
+
+  .card-body{ padding: 34px 30px 30px; min-height: 260px; }
+
+  .q-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--coral);
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+  .q-text{
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 26px;
+    line-height: 1.6;
+  }
+
+  .options{
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .opt{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    padding: 15px 18px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--line);
+    background: #FBFDFC;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    transition: border-color .15s ease, background .15s ease, transform .1s ease;
+    text-align: left;
+  }
+  .opt:hover{ border-color: var(--teal-light); background: var(--teal-mist); }
+  .opt:active{ transform: scale(0.99); }
+  .opt.selected{
+    border-color: var(--teal);
+    background: var(--teal-mist);
+    box-shadow: inset 0 0 0 1px var(--teal);
+  }
+  .opt .radio{
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    flex-shrink: 0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .opt.selected .radio{ border-color: var(--teal); }
+  .opt.selected .radio::after{
+    content:'';
+    width: 9px; height:9px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+
+  .card-nav{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    padding: 20px 30px 28px;
+  }
+  .btn{
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 13px 26px;
+    border: none;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-ghost{
+    background: transparent;
+    color: var(--ink-soft);
+    padding-left: 6px;
+  }
+  .btn-ghost:disabled{ opacity: 0.35; cursor: default; }
+  .btn-primary{
+    background: var(--coral);
+    color: white;
+    box-shadow: 0 12px 24px -10px rgba(225,102,47,0.6);
+  }
+  .btn-primary:disabled{
+    background: #E6C3B0;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .btn-primary:not(:disabled):hover{ box-shadow: 0 14px 28px -8px rgba(225,102,47,0.75); }
+
+  /* result */
+  .result{ display:none; }
+  .result.active{ display:block; }
+  .quiz-shell.hidden{ display:none; }
+
+  .result-hero{
+    text-align:center;
+    padding: 44px 30px 10px;
+  }
+  .ripple-svg{ width: 150px; height: 150px; margin: 0 auto 20px; }
+  .ripple-svg circle{
+    fill:none;
+    stroke-width: 2.5;
+    opacity: 0;
+    transform-origin: center;
+    animation: ripple-out 2.6s ease-out infinite;
+  }
+  .ripple-svg circle.c1{ animation-delay: 0s; }
+  .ripple-svg circle.c2{ animation-delay: 0.6s; }
+  .ripple-svg circle.c3{ animation-delay: 1.2s; }
+  @keyframes ripple-out{
+    0%{ transform: scale(0.3); opacity: 0.9; }
+    100%{ transform: scale(1); opacity: 0; }
+  }
+
+  .result-tag{
+    display:inline-block;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .result-score{
+    font-family: 'Shippori Mincho', serif;
+    font-weight: 800;
+    font-size: 30px;
+    color: var(--teal-deep);
+    margin: 0 0 6px;
+  }
+  .result-score .font-mono{ color: var(--coral); }
+  .result-msg{
+    font-size: 15px;
+    color: var(--ink-soft);
+    max-width: 46ch;
+    margin: 0 auto 30px;
+  }
+
+  .result-actions{
+    display:flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items:center;
+    padding-bottom: 34px;
+  }
+  .btn-cta{
+    background: var(--teal-deep);
+    color: white;
+    padding: 15px 34px;
+    font-size: 15px;
+    box-shadow: 0 14px 28px -10px rgba(10,62,58,0.55);
+  }
+  .btn-cta:hover{ background: var(--teal); }
+  .link-restart{
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .disclaimer{
+    margin-top: 28px;
+    padding: 18px 22px;
+    background: var(--teal-mist);
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+
+  /* about section */
+  .about{
+    margin-top: 64px;
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .about-card{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 22px 20px;
+  }
+  .about-card .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight:700;
+    color: var(--coral);
+    display:block;
+    margin-bottom: 10px;
+  }
+  .about-card h3{
+    font-family:'Shippori Mincho', serif;
+    font-size: 16px;
+    margin: 0 0 8px;
+    color: var(--teal-deep);
+  }
+  .about-card p{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  footer{
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display:flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px){
+    .about{ grid-template-columns: 1fr; }
+    .card-top{ padding: 20px 20px; }
+    .card-body{ padding: 26px 20px 24px; }
+    .card-nav{ padding: 16px 20px 24px; }
+    h1{ font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ripple-field" aria-hidden="true">
+  <svg class="r1" viewBox="0 0 400 400"><circle cx="200" cy="200" r="60" fill="none" stroke="#BFE3DA" stroke-width="1.5"/><circle cx="200" cy="200" r="110" fill="none" stroke="#BFE3DA" stroke-width="1.5"/><circle cx="200" cy="200" r="160" fill="none" stroke="#BFE3DA" stroke-width="1"/></svg>
+  <svg class="r2" viewBox="0 0 400 400"><circle cx="200" cy="200" r="70" fill="none" stroke="#0F5C56" stroke-width="1" opacity="0.15"/><circle cx="200" cy="200" r="130" fill="none" stroke="#0F5C56" stroke-width="1" opacity="0.12"/></svg>
+</div>
+
+<div class="wrap">
+
+  <header>
+    <div class="brand"><span class="brand-mark"></span>まも～る</div>
+    <a class="doc-link" href="https://preventme.co.jp/request.php" target="_blank" rel="noopener">資料請求はこちら</a>
+  </header>
+
+  <section class="hero">
+    <span class="eyebrow"><span class="dot"></span>90秒でわかる無料セルフチェック</span>
+    <h1>小さな変化に、<span class="under">早く気づく。</span><br>がんリスク簡易セルフチェック</h1>
+    <p class="lede">生活習慣・受診歴に関する8つの質問にお答えいただくと、いま振り返っておきたいポイントが見えてきます。医学的な診断ではなく、検診や予防への「気づき」を得るための簡易チェックです。</p>
+  </section>
+
+  <div class="card">
+
+    <!-- QUIZ -->
+    <div class="quiz-shell" id="quizShell">
+      <div class="card-top">
+        <div class="gauge">
+          <svg viewBox="0 0 64 64">
+            <circle class="track" cx="32" cy="32" r="27"/>
+            <circle class="fill" id="gaugeFill" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+          </svg>
+          <div class="gauge-label" id="gaugeLabel">0/8</div>
+        </div>
+        <div class="progress-text">回答の進み具合<b id="progressWord">はじめましょう</b></div>
+      </div>
+
+      <div class="card-body">
+        <div class="q-count" id="qCount">QUESTION 1 / 8</div>
+        <p class="q-text" id="qText"></p>
+        <div class="options" id="qOptions"></div>
+      </div>
+
+      <div class="card-nav">
+        <button class="btn btn-ghost" id="btnBack" disabled>← 戻る</button>
+        <button class="btn btn-primary" id="btnNext" disabled>次へ →</button>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result" id="resultShell">
+      <div class="result-hero">
+        <svg class="ripple-svg" viewBox="0 0 150 150" id="rippleSvg">
+          <circle class="c1" cx="75" cy="75" r="20"/>
+          <circle class="c2" cx="75" cy="75" r="20"/>
+          <circle class="c3" cx="75" cy="75" r="20"/>
+        </svg>
+        <span class="result-tag" id="resultTag"></span>
+        <p class="result-score">チェック結果 <span class="font-mono" id="resultScore">0</span> / 16</p>
+        <p class="result-msg" id="resultMsg"></p>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-cta" id="btnCta">まも～るの資料を見てみる →</button>
+        <button class="link-restart" id="btnRestart">もう一度チェックする</button>
+      </div>
+      <div class="disclaimer" style="margin: 0 30px 30px;">
+        本チェックは、がんの診断を行うものではありません。生活習慣や受診歴の振り返りを目的とした簡易的な参考情報であり、結果の良し悪しにかかわらず、気になる症状がある場合は医療機関にご相談ください。より専門的ながんリスクの評価には、尿検査による「リスク検査Noah」等の受検をご検討ください。
+      </div>
+    </div>
+
+  </div>
+
+  <div class="about">
+    <div class="about-card">
+      <span class="num">01</span>
+      <h3>採尿するだけ</h3>
+      <p>自宅で採尿し、ポストに投函。通院不要でリスク評価ができます。</p>
+    </div>
+    <div class="about-card">
+      <span class="num">02</span>
+      <h3>専門家がサポート</h3>
+      <p>結果は看護師・保健師などの専門スタッフが丁寧に説明します。</p>
+    </div>
+    <div class="about-card">
+      <span class="num">03</span>
+      <h3>万一の時も安心</h3>
+      <p>C判定の場合、精密検査費用を年間最大20万円までサポート。</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>© プリベントメディカル株式会社（提案用プロトタイプ）</span>
+    <span>本ページはデモ画面です</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  const questions = [
+    {
+      q: "現在の年齢は？",
+      opts: [["20〜30代",0],["40代",1],["50代",2],["60代以上",3]]
+    },
+    {
+      q: "直近2年以内に、がん検診（胃・大腸・肺・乳・子宮など）を受けましたか？",
+      opts: [["受けた",0],["受けていない",2]]
+    },
+    {
+      q: "ご家族（親・兄弟姉妹）にがんの既往はありますか？",
+      opts: [["いない",0],["いる",2]]
+    },
+    {
+      q: "喫煙習慣はありますか？",
+      opts: [["吸わない",0],["以前吸っていた",1],["吸っている",2]]
+    },
+    {
+      q: "飲酒の頻度は？",
+      opts: [["飲まない・たまに",0],["週3〜4回程度",1],["ほぼ毎日",2]]
+    },
+    {
+      q: "平均の睡眠時間はどれくらいですか？",
+      opts: [["7時間以上",0],["6時間前後",1],["5時間以下",2]]
+    },
+    {
+      q: "強いストレスを感じることが多いですか？",
+      opts: [["あまり感じない",0],["時々感じる",1],["常に感じている",2]]
+    },
+    {
+      q: "健康診断で「経過観察」「要再検査」の指摘を受けたことは？",
+      opts: [["ない",0],["ある",2]]
+    }
+  ];
+
+  let current = 0;
+  const answers = new Array(questions.length).fill(null);
+
+  const qCount = document.getElementById('qCount');
+  const qText = document.getElementById('qText');
+  const qOptions = document.getElementById('qOptions');
+  const btnBack = document.getElementById('btnBack');
+  const btnNext = document.getElementById('btnNext');
+  const gaugeFill = document.getElementById('gaugeFill');
+  const gaugeLabel = document.getElementById('gaugeLabel');
+  const progressWord = document.getElementById('progressWord');
+  const quizShell = document.getElementById('quizShell');
+  const resultShell = document.getElementById('resultShell');
+
+  const CIRC = 169.6;
+  const progressWords = ["はじめましょう","順調です","その調子です","半分まで来ました","あと少しです","仕上げにかかります","まもなく完了です","最後の質問です"];
+
+  function render(){
+    const item = questions[current];
+    qCount.textContent = `QUESTION ${current+1} / ${questions.length}`;
+    qText.textContent = item.q;
+    qOptions.innerHTML = '';
+
+    item.opts.forEach(([label, val], idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt' + (answers[current] === val ? ' selected' : '');
+      btn.innerHTML = `<span class="radio"></span><span>${label}</span>`;
+      btn.addEventListener('click', () => {
+        answers[current] = val;
+        render();
+      });
+      qOptions.appendChild(btn);
+    });
+
+    btnBack.disabled = current === 0;
+    btnNext.disabled = answers[current] === null;
+    btnNext.textContent = current === questions.length - 1 ? '結果を見る →' : '次へ →';
+
+    const answeredCount = answers.filter(a => a !== null).length;
+    gaugeLabel.textContent = `${answeredCount}/${questions.length}`;
+    const offset = CIRC - (CIRC * (answeredCount / questions.length));
+    gaugeFill.style.strokeDashoffset = offset;
+    progressWord.textContent = progressWords[Math.min(current, progressWords.length-1)];
+  }
+
+  btnBack.addEventListener('click', () => {
+    if(current > 0){ current--; render(); }
+  });
+
+  btnNext.addEventListener('click', () => {
+    if(answers[current] === null) return;
+    if(current < questions.length - 1){
+      current++;
+      render();
+    } else {
+      showResult();
+    }
+  });
+
+  function showResult(){
+    const score = answers.reduce((a,b) => a + b, 0);
+    const resultTag = document.getElementById('resultTag');
+    const resultScore = document.getElementById('resultScore');
+    const resultMsg = document.getElementById('resultMsg');
+
+    resultScore.textContent = score;
+
+    let tag, tagBg, tagColor, msg;
+    if(score <= 4){
+      tag = "良好な習慣が保たれています";
+      tagBg = "#E3EFEC"; tagColor = "#0F5C56";
+      msg = "現在の生活習慣は比較的良好な傾向です。引き続き年1回程度の定期検診を習慣にすることで、変化に早く気づける状態を保てます。";
+    } else if(score <= 9){
+      tag = "気になる点がいくつかあります";
+      tagBg = "#FBEAD9"; tagColor = "#C98A2E";
+      msg = "生活習慣や受診歴の中に、見直しておきたいポイントが見られます。まずは睡眠・飲酒・喫煙など変えやすい習慣から整えつつ、検診の受診も検討してみましょう。";
+    } else {
+      tag = "詳しいリスク評価をおすすめします";
+      tagBg = "#F6D8C8"; tagColor = "#E1662F";
+      msg = "生活習慣・家族歴の面で、気になる点が複数見られました。自己判断せず、尿検査で手軽に受けられる「リスク検査Noah」など、より専門的な評価の検討をおすすめします。";
+    }
+
+    resultTag.textContent = tag;
+    resultTag.style.background = tagBg;
+    resultTag.style.color = tagColor;
+    resultMsg.textContent = msg;
+
+    quizShell.classList.add('hidden');
+    resultShell.classList.add('active');
+  }
+
+  document.getElementById('btnRestart').addEventListener('click', () => {
+    current = 0;
+    answers.fill(null);
+    resultShell.classList.remove('active');
+    quizShell.classList.remove('hidden');
+    render();
+  });
+
+  document.getElementById('btnCta').addEventListener('click', () => {
+    window.open('https://preventme.co.jp/request.php', '_blank');
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
